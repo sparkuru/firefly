@@ -1,13 +1,15 @@
 <p align="left" style="font-size: 34px;">
   <strong style="border-bottom: 2px solid currentColor; padding-bottom: 4px;">
-    i@firefly # cat readme.md
+    me「(.ᗜ ᴗ ᗜ.)」firefly # glow readme.md
   </strong>
 </p>
 
 
 <p align = "center" style="font-size: 30px;" > <strong> Firefly </strong> </p>
 
-Firefly is a static Astro publication backed by Markdown, with a framework-neutral Terminal presentation. Docker is required for builds and checks; `./sam` runs the project commands, and `./preview.sh render` runs commands that render documents.
+Firefly is a static Astro publication backed by Markdown, with a framework-neutral Terminal presentation.
+
+Docker is required for builds and checks; `./sam` runs the project commands, and `./preview.sh render` runs commands that render documents.
 
 The [architecture contract](.trellis/spec/frontend/architecture-contract.md) maps content, presentations, independent experiments, and publication boundaries.
 
@@ -24,8 +26,6 @@ cp .env.example .env
 ```
 
 `./preview.sh` serves the existing build in the background at the configured port (default `4321`) and returns after readiness. Use `./preview.sh status` to inspect it.
-
-Use `./preview.sh dev` for main-site hot reload, `./preview.sh preview` to rebuild and serve the complete publication, and `./preview.sh down` to stop the development service.
 
 Copy `.env.example` to the ignored `.env` to set a local content root, bind address, or port.
 
