@@ -656,12 +656,56 @@ node apps/site/scripts/blog-meta.mjs draft.md \
   --blog-root /path/to/blog --collection posts --output posts/draft.md
 ```
 
+## Scenario: Interactive page creation
+
+### 1. Scope / Trigger
+
+Use the maintained `content/add.py` entry point to create a single new page in the content workspace beside the script. This is an authoring operation and does not deploy the site.
+
+### 2. Signatures
+
+```sh
+python3 content/add.py page [--editor COMMAND] [--draft true|false]
+python3 content/add.py
+```
+
+The no-subcommand menu includes `Add page`. The `page` command also accepts the existing `--firefly-root`, `--env-file`, `--log`, and `--init` options; common options work before or after the subcommand.
+
+### 3. Contracts
+
+- Create one new Markdown file directly under `pages/`; prompt for a safe filename, defaulting to `new-page.md`. The directory must be a regular, nonsymlink directory and an existing file or symlink must never be overwritten.
+- Delegate page metadata, editor use, schema validation, and save confirmation to the existing article creation and metadata organizer flow. The author can select page layout (`page`, `timeline`, or `files`) and slug, whose default is the filename stem.
+- The draft default follows the existing precedence: `--draft`, process `DEFAULT_DRAFT`, dotenv `DEFAULT_DRAFT`, then `true`. The author can change the publication choice during metadata prompts. Editor and tooling configuration retain the existing post-creation precedence.
+- Keep post and memo authoring, initialization, and existing-document `format` behavior compatible; adding a page does not edit an existing document or invoke a deployment.
+
+### 4. Validation & Error Matrix
+
+| Condition | Result |
+| --- | --- |
+| Safe unused filename and valid page metadata | Editor and confirmation produce the schema-valid page in `pages/` |
+| Existing file, symlink, or unsafe filename | Warn and request another filename without replacing the existing path |
+| Missing or symlinked `pages/` directory | Report an error without creating a page |
+| User cancels the final save | No page is written |
+| Invalid metadata or editor failure | Report failure without creating the requested page |
+
+### 5. Good / Base / Bad Cases
+
+Good: create a page with an explicit slug and `timeline` layout, then confirm the save. Base: accept the default `page` layout and draft setting. Bad: point the chosen filename at an existing file or symlink and expect it to be replaced.
+
+### 6. Tests Required
+
+Exercise both page entry points in synthetic temporary workspaces using the real article and metadata tooling. Assert the selected filename, body, schema-valid page layout and slug, draft defaults and overrides, filename and symlink collision protection, invalid input, editor failure, and cancellation. Check post, memo, format, initialization, and help compatibility; run Python lint and syntax checks plus the existing metadata-organizer regression suite through `SAM_CONTENT_MODE=none ./sam npm --prefix apps/site run test:blog-meta`.
+
+### 7. Wrong vs Correct
+
+Wrong: create an existing page again to overwrite its contents. Correct: run `python3 content/add.py page`, choose an unused filename, and confirm the new page after editing.
+
 ## Scenario: Automatic existing-document metadata entry point
 
 ### 1. Scope / Trigger
 
 Use `content/add.py` when one existing Markdown document needs front matter
-without the interactive post/memo creation flow. The repository entry point
+without the interactive post/page/memo creation flow. The repository entry point
 is the maintained source; owner-managed external copies are synchronized
 separately.
 
@@ -674,7 +718,7 @@ python3 content/add.py format /path/to/blog/pages/about.md --preview
 
 The `format` subcommand accepts one positional Markdown path, the existing
 `--firefly-root`, `--env-file`, and `--log` options, and `--preview`. It cannot
-be combined with `post`, `memo`, `--init`, or an explicit editor. The unreleased
+be combined with `post`, `page`, `memo`, `--init`, or an explicit editor. The unreleased
 `--meta` spelling is replaced without an alias; preview belongs to `format`.
 
 ### 3. Contracts

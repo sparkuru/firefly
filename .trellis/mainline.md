@@ -811,3 +811,11 @@ The owner subsequently authorized rewriting the four local feature commits
 to sanitize their historical document snapshots as well. Original identities,
 timestamps, attribution and earlier history are preserved. The task stays
 completed; no new task, push or production deployment is included.
+
+## Content CLI Page Authoring
+
+On 2026-12-04 the owner requested and approved page authoring for `content/add.py`. The active task is `.trellis/tasks/12-04-add-page-authoring/`.
+
+The CLI now offers a `page` subcommand and menu option, reusing the existing article creator for page metadata, draft settings, editor use, and safe creation under `pages/`. Existing post, memo, format, and initialization behavior remains available. The content-workspace contract records the command and its validation boundary.
+
+Implementation and independent review passed 12 real CLI scenario groups plus 5 additional boundary groups. The existing metadata-organizer suite passed all 6 checks through `./sam`; Python Ruff lint/format and AST syntax checks passed. Task evidence is in `research/validation.md`. The owner authorized submission, archival, and pushing the current branch. The task remains `in_progress` until closeout.
